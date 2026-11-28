@@ -42,6 +42,7 @@ Trace the complete path from authenticated principal to every data read/write:
 ### 4. Investigate (Progressive Disclosure)
 Read **only** the reference protocols relevant to the detected components:
 - RAG & Azure AI Search document-level isolation → [references/rag-and-search-isolation.md](references/rag-and-search-isolation.md)
+- Microsoft 365, SharePoint ACL trimming & Power Platform isolation → [references/m365-sharepoint-and-power-platform-isolation.md](references/m365-sharepoint-and-power-platform-isolation.md)
 - Cosmos DB, SQL, Redis caches, queues & background jobs → [references/data-cache-and-async-isolation.md](references/data-cache-and-async-isolation.md)
 - Synthetic defensive test patterns → [references/defensive-test-patterns.md](references/defensive-test-patterns.md)
 - Official sources → [references/official-sources.md](references/official-sources.md)

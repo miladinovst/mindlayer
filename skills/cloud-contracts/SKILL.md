@@ -41,7 +41,10 @@ Build or load the partial contract graph connecting `consumer -> contract key ->
 Read **only** the reference files relevant to the detected services:
 - Environment variables & App Settings → [references/environment-variables.md](references/environment-variables.md)
 - Azure AI Search & Cosmos DB data contracts → [references/data-and-search-contracts.md](references/data-and-search-contracts.md)
-- Azure Functions, Container Apps & CI/CD ports/queues → [references/compute-and-messaging.md](references/compute-and-messaging.md)
+- Azure Functions runtime & identity-based storage/bus triggers → [references/azure-functions.md](references/azure-functions.md)
+- Container Apps, ports & Service Bus messaging → [references/compute-and-messaging.md](references/compute-and-messaging.md)
+- Azure APIM, Private Endpoints & VNet DNS contracts → [references/azure-apim-and-networking.md](references/azure-apim-and-networking.md)
+- Azure Developer CLI (`azd`), GitHub Actions & Azure DevOps → [references/azure-devops-and-azd.md](references/azure-devops-and-azd.md)
 - Managed Identity & data-plane RBAC contracts → [references/managed-identity-contracts.md](references/managed-identity-contracts.md)
 - Official verified Microsoft sources → [references/official-sources.md](references/official-sources.md)
 

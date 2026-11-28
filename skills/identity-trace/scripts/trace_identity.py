@@ -39,6 +39,11 @@ ROLE_CATALOG = {
     "4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0": ("Azure Service Bus Data Receiver", "data-plane", "service-bus"),
     "ba92f5b4-2d11-453d-a403-e96b0029c9fe": ("Storage Blob Data Contributor", "data-plane", "azure-storage"),
     "2a2b9908-6ea1-4ae2-8e65-a410df84e7d1": ("Storage Blob Data Reader", "data-plane", "azure-storage"),
+    "b7e6dc6d-f1e8-4753-8033-0f276bb0955b": ("Storage Blob Data Owner", "data-plane", "azure-storage"),
+    "974c5e8b-45b9-4653-ba55-5f855dd0fb88": ("Storage Queue Data Contributor", "data-plane", "azure-storage"),
+    "7ee386e9-84f0-448e-80a6-f185f6533131": ("Storage Table Data Contributor", "data-plane", "azure-storage"),
+    "7f951dda-4ed3-4680-a7ca-43fe172d538d": ("AcrPull", "data-plane", "azure-container-registry"),
+    "2b629674-e913-4c01-ae53-ef4638d8f975": ("Azure Event Hubs Data Sender", "data-plane", "event-hubs"),
     "00000000-0000-0000-0000-000000000001": ("Cosmos DB Built-in Data Reader", "data-plane", "cosmos-db"),
     "00000000-0000-0000-0000-000000000002": ("Cosmos DB Built-in Data Contributor", "data-plane", "cosmos-db"),
 }

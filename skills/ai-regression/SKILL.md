@@ -46,6 +46,7 @@ Connect changed AI parameters to downstream contracts (e.g., changing `embedding
 Read **only** the relevant reference guides:
 - RAG, chunking, embedding & search regressions → [references/rag-and-retrieval-regressions.md](references/rag-and-retrieval-regressions.md)
 - Prompts, tool schemas, structured outputs & Foundry evals → [references/agents-and-foundry-evals.md](references/agents-and-foundry-evals.md)
+- Microsoft Foundry, Azure OpenAI `api-version`, Document Intelligence & Copilot Studio → [references/microsoft-foundry-and-agent-framework.md](references/microsoft-foundry-and-agent-framework.md)
 - Official verified Microsoft sources → [references/official-sources.md](references/official-sources.md)
 
 ### 5. Verify

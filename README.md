@@ -3,60 +3,67 @@
 </p>
 
 <p align="center">
-  <strong>AI can write code. MindLayer helps verify what that code will do to your system.</strong><br/>
-  <em>Engineering intelligence for AI coding agents — delivered as portable, zero-backend Agent Skills.</em>
+  <strong>AI can write code. MindLayer verifies what that code will actually do to your Azure &amp; Microsoft systems.</strong><br/>
+  <em>Portable Agent Skills + deterministic verification for Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI, OpenCode &amp; Windsurf.</em>
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-38BDF8.svg?style=flat-square" alt="MIT License"></a>
   <a href="https://agentskills.io/specification"><img src="https://img.shields.io/badge/standard-Agent%20Skills-6366F1.svg?style=flat-square" alt="Agent Skills Open Standard"></a>
-  <a href=".github/workflows/validate.yml"><img src="https://img.shields.io/badge/validation-12%20skills%20%7C%2056%20evals-A855F7.svg?style=flat-square" alt="12 Skills | 56 Evals"></a>
-  <img src="https://img.shields.io/badge/runtime-local--first%20%7C%20zero%20telemetry-0EA5E9.svg?style=flat-square" alt="Local-First | Zero Telemetry">
-  <img src="https://img.shields.io/badge/dependencies-Python%203%20stdlib%20only-10B981.svg?style=flat-square" alt="Python 3 Stdlib Only">
+  <a href=".github/workflows/validate.yml"><img src="https://img.shields.io/badge/suite-12%20skills%20%7C%2050%20refs%20%7C%2056%20evals-A855F7.svg?style=flat-square" alt="12 Skills | 50 References | 56 Evals"></a>
+  <img src="https://img.shields.io/badge/focus-Microsoft%20%26%20Azure%20(multi--cloud%20ready)-0078D4.svg?style=flat-square" alt="Microsoft & Azure Specialized">
+  <img src="https://img.shields.io/badge/runtime-local--first%20%7C%20zero%20API%20keys%20%7C%20zero%20telemetry-10B981.svg?style=flat-square" alt="Local-First">
 </p>
 
 ---
 
-## The Problem
+## What MindLayer Does (In Simple Words)
 
-Modern AI coding agents can ship features in minutes — and still break production silently.
+When you use Claude Code, Cursor, GitHub Copilot, or Codex to edit a real production app, **passing the build and unit tests is not enough**.
 
-A pull request can **compile cleanly**, **pass every unit test**, and **pass IaC template validation**, yet still trigger:
+Code breaks in the **gaps between layers**:
+- Your TypeScript code reads `AZURE_SEARCH_ENDPOINT`, while `infra/app.bicep` defines `SEARCH_ENDPOINT`. **Build passes. Production crashes.**
+- Your Managed Identity gets a valid Entra ID token, but Bicep granted `Search Service Contributor` (control plane) instead of `Search Index Data Reader` (data plane). **Every search returns `403 Forbidden`.**
+- Your RAG refactor improves semantic search, but accidentally drops `filter: "tenantId eq '...'"`. **Auth passes. Customer A sees Customer B's private documents.**
+- Your SQL migration drops a column that an Azure Function worker still queries. **Deployment breaks and `git revert` cannot bring deleted data back.**
+- Your AI agent adds per-document LLM reranking inside a `for` loop. **Tests pass. Your Azure OpenAI bill jumps 6x.**
 
-- **Invisible production outages** — `src/config.ts` reads `AZURE_SEARCH_ENDPOINT` while `infra/app.bicep` sets `SEARCH_ENDPOINT`.
-- **Silent cross-tenant data leaks** — Authentication passes (`200 OK`), while a refactored RAG query drops its `tenantId` OData filter and feeds another customer's documents to the LLM.
-- **Data-plane `403 Forbidden` failures** — Managed Identity acquires a valid Entra ID token, but IaC granted control-plane `Search Service Contributor` instead of data-plane `Search Index Data Reader`.
-- **Impossible rollbacks** — A SQL migration drops a column an active background worker still selects; `git revert` cannot restore deleted production data.
-- **Runaway AI cloud bills** — An agent loop adds 5 extra LLM calls and 5 redundant embedding calls per request while every functional test stays green.
-- **Fake implementations** — An upload route returns `202 Accepted { status: "queued" }` without ever persisting data or dispatching to Service Bus.
+**MindLayer teaches your existing AI coding agent how to catch these bugs before you open a PR or deploy.**
 
-Existing tools verify **one layer in isolation** (unit tests mock the cloud; IaC linters ignore application code; PR bots emit prose opinions without proof). **MindLayer verifies the seams between them — directly inside your coding agent before you ship.**
+- **No SaaS dashboard.**
+- **No extra LLM API key.**
+- **No mandatory MCP server.**
+- **No data leaves your machine.**
+- Just portable [`SKILL.md`](https://agentskills.io/specification) engineering protocols + zero-dependency Python 3 verification scripts that run right inside the coding agent you already use.
+
+<p align="center">
+  <img src="assets/mindlayer-azure-architecture.jpg" alt="MindLayer Verification Prism protecting Microsoft & Azure architectures" width="100%" />
+</p>
 
 ---
 
-## Quick Install (10 Seconds)
+## Install & Use in 60 Seconds
 
-No hosted backend. No extra LLM API key. No mandatory MCP server. Zero telemetry.
+### Step 1 — Choose What to Install
 
-### Install with the open [Skills CLI](https://skills.sh/)
+Not sure where to start? Pick one of these three commands:
+
+| Goal | Command |
+| :--- | :--- |
+| **Install everything (recommended)** — all 12 skills | `npx skills add miladinovst/mindlayer` |
+| **Start minimal** — only the flagship PR reviewer (`change-review`) | `npx skills add miladinovst/mindlayer --skill change-review` |
+| **Pick one Azure skill** — e.g. code ↔ Bicep/Terraform contract checks | `npx skills add miladinovst/mindlayer --skill cloud-contracts` |
+
+Want MindLayer available in **every** repository on your machine? Add `-g`:
 
 ```bash
-# Install all 12 MindLayer skills (interactive selection)
-npx skills add miladinovst/mindlayer
-
-# Install globally across all your projects
 npx skills add -g miladinovst/mindlayer
-
-# Install only the flagship change-review orchestrator
-npx skills add miladinovst/mindlayer --skill change-review
-
-# Install any individual specialized skill
-npx skills add miladinovst/mindlayer --skill cloud-contracts
 ```
 
-### Or copy directly into your agent's skill directory
+<details>
+<summary><strong>Manual installation (without npx) for Claude Code, Cursor, Copilot, Codex, Gemini CLI, OpenCode &amp; Windsurf</strong></summary>
 
-Every directory in [`skills/`](skills/) is **100% self-contained**:
+Every folder inside [`skills/`](skills/) is 100% self-contained. Clone and copy directly into your agent's native skill directory:
 
 ```bash
 git clone https://github.com/miladinovst/mindlayer.git
@@ -64,42 +71,62 @@ mkdir -p .agents/skills
 cp -r mindlayer/skills/* .agents/skills/
 ```
 
-| Coding Agent | Project-Local Path | Global Path | Status |
+| Coding Agent | Project-Local Path | Global User Path | Compatibility |
 | :--- | :--- | :--- | :--- |
-| **Claude Code** | `.claude/skills/<name>/` | `~/.claude/skills/<name>/` | Docs-verified |
-| **Cursor** | `.cursor/skills/<name>/` or `.agents/skills/` | `~/.cursor/skills/<name>/` | Docs-verified |
-| **GitHub Copilot** | `.github/skills/<name>/` or `.agents/skills/` | `~/.copilot/skills/<name>/` | Docs-verified |
-| **Gemini CLI** | `.gemini/skills/<name>/` or `.agents/skills/` | `~/.gemini/skills/<name>/` | Docs-verified |
-| **OpenAI Codex** | `.codex/skills/<name>/` or `.agents/skills/` | `~/.codex/skills/<name>/` | Docs-verified |
-| **OpenCode** | `.opencode/skills/<name>/` or `.agents/skills/` | `~/.config/opencode/skills/<name>/` | Docs-verified |
-| **Windsurf** | `.windsurf/skills/<name>/` | `~/.codeium/windsurf/skills/<name>/` | Docs-verified |
+| **Claude Code** | `.claude/skills/<skill>/` | `~/.claude/skills/<skill>/` | Docs-verified |
+| **Cursor** | `.cursor/skills/<skill>/` or `.agents/skills/` | `~/.cursor/skills/<skill>/` | Docs-verified |
+| **GitHub Copilot** | `.github/skills/<skill>/` or `.agents/skills/` | `~/.copilot/skills/<skill>/` | Docs-verified |
+| **Gemini CLI** | `.gemini/skills/<skill>/` or `.agents/skills/` | `~/.gemini/skills/<skill>/` | Docs-verified |
+| **OpenAI Codex** | `.codex/skills/<skill>/` or `.agents/skills/` | `~/.codex/skills/<skill>/` | Docs-verified |
+| **OpenCode** | `.opencode/skills/<skill>/` or `.agents/skills/` | `~/.config/opencode/skills/<skill>/` | Docs-verified |
+| **Windsurf** | `.windsurf/skills/<skill>/` | `~/.codeium/windsurf/skills/<skill>/` | Docs-verified |
 
-> Full installation details & honest verification boundaries: [docs/installation.md](docs/installation.md) · [docs/compatibility.md](docs/compatibility.md)
+See [docs/installation.md](docs/installation.md) and [docs/compatibility.md](docs/compatibility.md) for full details.
+</details>
 
----
+### Step 2 — Open Your Repository & Ask in Plain English
 
-## Just Ask in Plain English
-
-After installing, there is **no DSL or command syntax to learn**:
+There is no new CLI syntax or DSL to memorize. Ask your coding agent normal engineering questions:
 
 ```text
-"Review my current diff and tell me what could break before I ship."
-"Verify that this PR does not break our Azure Bicep or GitHub Actions contracts."
-"Trace authentication from our frontend to Azure AI Search — why do we get 403?"
-"Check whether this RAG implementation can expose another tenant's documents."
-"Estimate the monthly Azure OpenAI cost impact of this agent workflow."
+"Review my current diff and tell me what could break before I ship to Azure."
+"Check if my TypeScript/C#/Python code matches infra/*.bicep and GitHub Actions."
+"Trace authentication and RBAC from our frontend to Azure AI Search — why are we getting 403?"
+"Check whether our multi-tenant RAG search or Redis cache can leak another customer's data."
+"Estimate the monthly Azure OpenAI and Cosmos DB cost impact of this PR."
 "Can we safely roll back this SQL migration if deployment fails?"
-"Prove that the document upload feature actually works end to end."
-"Reconstruct why production failed after yesterday's deployment from ./incident-logs/."
+"Prove that the new document upload endpoint actually works end to end."
+"Reconstruct why production threw 403s after yesterday's deployment using ./incident-logs/."
 ```
+
+### Step 3 — Act on Verified Evidence (Not AI Guesses)
+
+Every finding separates **Severity** (`critical` / `high` / `medium` / `low`) from **Verification Status** (`VERIFIED` / `INFERRED` / `UNVERIFIED` / `CONTRADICTED`), cites real `file:line` evidence on **both sides** of a contract, and lists what compensating controls were checked to avoid false positives.
 
 ---
 
-## Real Example: Catching the Invisible Outage
+## Built Deeply for Microsoft & Azure
 
-Given a seemingly harmless TypeScript refactor (`examples/azure-rag/demo-a-invisible-outage/after`):
+MindLayer doesn't mirror Microsoft Learn docs or spit out generic best-practice checklists. Its **50 focused engineering references** encode the exact cross-layer failure modes that break production Azure & Microsoft 365 systems:
+
+| Microsoft / Azure Layer | Real Production Bugs MindLayer Catches |
+| :--- | :--- |
+| **Azure AI & Microsoft Foundry** | Embedding model swaps without index rebuilds, `api-version` / `max_completion_tokens` mismatches, dropped prompt guardrails/citations, Azure Document Intelligence layout drift, Content Safety false refusals, per-chunk LLM cost loops |
+| **Microsoft Entra ID & Azure RBAC** | Control-plane vs. data-plane 403 traps (`Search Service Contributor` vs. `Search Index Data Reader` `1407120a-...`), Cosmos DB `sqlRoleAssignments` vs. ARM RBAC, `apiKeyOnly` rejecting Entra tokens, User-Assigned MI missing `AZURE_CLIENT_ID`, missing `AcrPull` (`7f951dda-...`), Key Vault RBAC vs. Access Policy mode mismatches, OBO audience mismatches |
+| **Azure Compute, IaC & DevOps** | Code ↔ Bicep/Terraform/ARM env var drift, `.NET` `:` vs. `__` Linux mapping (false-positive safe), Container Apps `targetPort` & readiness probe 404s, undeclared `secretRef`, Azure Functions `AzureWebJobsStorage__accountName` + `Storage Blob Data Owner` / `Table` / `Queue` roles, `azure.yaml` ↔ `azd-service-name` tag mismatches, Private Endpoint `privatelink.*` DNS & `vnetRouteAllEnabled`, GitHub OIDC `id-token: write` |
+| **Azure Data & Messaging** | Immutable Cosmos DB partition key mismatches, cross-partition RU spikes, Service Bus queues/topics missing in IaC, missing idempotency on at-least-once Service Bus consumers, destructive SQL `DROP COLUMN` breaking active Azure Function workers |
+| **Microsoft 365, Graph & Power Platform** | SharePoint RAG indexing without document ACL (`allowedGroups`/`oid`) security trimming, Entra JWT group overage (>200 groups), Graph `/me` called with app-only tokens, over-privileged `Sites.Read.All` vs. `Sites.Selected`, Teams SSO `webApplicationInfo` mismatches, hidden Power Automate / Logic Apps / Copilot Studio JSON contract breaks |
+
+> **Multi-cloud by design**: MindLayer's Engineering Truth Graph and Evidence schemas (`schemas/*.schema.json`) are cloud-agnostic (`ecosystem: azure | microsoft-365 | github | aws | gcp | kubernetes`), enabling AWS, GCP, and Kubernetes packs without redesigning the core.
+
+---
+
+## See Real Output (Zero Mockups)
+
+Run MindLayer's deterministic scripts directly on the included synthetic repositories right now:
 
 ```bash
+# Demo A: Catches code <-> Bicep env var mismatch that passes build & unit tests
 python skills/cloud-contracts/scripts/compare_contracts.py \
   examples/azure-rag/demo-a-invisible-outage/after
 ```
@@ -114,120 +141,107 @@ Recommendation: BLOCKED_BY_VERIFIED_ISSUES (verified=1, total=1)
   Remediation: Align the variable name across src/config.ts and infra/app.bicep.
 ```
 
-Both sides of the mismatch are cited with exact paths, line numbers, verification status, and remediation — while running the same check on our healthy reference app (`demo-g-healthy-system`) produces **0 findings (`NO_ISSUES_DETECTED`)**.
+```bash
+# Demo G: Proves zero false positives on a properly engineered Azure RAG system
+python skills/cloud-contracts/scripts/compare_contracts.py \
+  examples/azure-rag/demo-g-healthy-system/after
+```
+
+```text
+MindLayer Cloud Contracts | Scope: examples/azure-rag/demo-g-healthy-system/after
+Recommendation: NO_ISSUES_DETECTED (verified=0, total=0)
+No cross-layer contract mismatches detected.
+```
 
 ---
 
-## How MindLayer Works
+## The 12 Skills Catalog
+
+Every skill is **independently installable**, follows the 8-step MindLayer protocol (`Discover → Understand → Map → Investigate → Verify → Challenge → Report → Revalidate`), works purely in Markdown when Python isn't available, and includes a zero-dependency Python 3 deterministic helper when it is.
+
+| # | Skill | What It Catches / Solves | Script | Install Single Skill |
+| :---: | :--- | :--- | :--- | :--- |
+| **01** | [`blast-radius`](skills/blast-radius/SKILL.md) | Direct, indirect & cross-service impact across code, queues, DB schemas, invariants, Power Platform & tests | `analyze_blast_radius.py` | `--skill blast-radius` |
+| **02** | [`cloud-contracts`](skills/cloud-contracts/SKILL.md) | Code ↔ Bicep/Terraform/ARM/Docker/CI/azd mismatches (env vars, ports, queues, Cosmos PKs, Functions, APIM) | `compare_contracts.py` | `--skill cloud-contracts` |
+| **03** | [`identity-trace`](skills/identity-trace/SKILL.md) | Entra ID, OAuth 2.0, OBO, Graph, Key Vault, ACR, AKS Workload Identity & control-vs-data-plane RBAC 403s | `trace_identity.py` | `--skill identity-trace` |
+| **04** | [`tenant-isolation`](skills/tenant-isolation/SKILL.md) | Cross-tenant & M365 SharePoint ACL leaks across Azure AI Search RAG, Cosmos DB, SQL, Redis caches & workers | `audit_tenant_isolation.py` | `--skill tenant-isolation` |
+| **05** | [`ai-regression`](skills/ai-regression/SKILL.md) | Prompt, model, `api-version`, embedding, chunking, Document Intelligence & tool schema regressions + Foundry eval plans | `diff_ai_surface.py` | `--skill ai-regression` |
+| **06** | [`implementation-proof`](skills/implementation-proof/SKILL.md) | Fake `200/202` stub endpoints, swallowed errors, unwired UI buttons, and nonexistent/undeclared SDK imports | `check_implementation.py` | `--skill implementation-proof` |
+| **07** | [`deployment-proof`](skills/deployment-proof/SKILL.md) | Evidence-backed release readiness (`what-if`, probes, `secretRef`, RBAC ordering, slots, approval boundaries) | `verify_release.py` | `--skill deployment-proof` |
+| **08** | [`cost-impact`](skills/cost-impact/SKILL.md) | LLM/embedding loops, AI Search replicas/Semantic Ranker, Cosmos RUs & Log Analytics spikes (never invents pricing) | `estimate_cost.py` | `--skill cost-impact` |
+| **09** | [`incident-replay`](skills/incident-replay/SKILL.md) | UTC log/trace normalization, automatic secret redaction, separating temporal correlation from verified causation | `build_timeline.py` | `--skill incident-replay` |
+| **10** | [`rollback-plan`](skills/rollback-plan/SKILL.md) | Irreversible SQL drops, Cosmos PK / Search index breaks that `git revert` cannot undo + expand-and-contract plans | `analyze_rollback.py` | `--skill rollback-plan` |
+| **11** | [`system-memory`](skills/system-memory/SKILL.md) | Opt-in local `.mindlayer/` verified architectural knowledge with file:line provenance & SHA-256 staleness checks | `memory_store.py` | `--skill system-memory` |
+| **12** | [`change-review`](skills/change-review/SKILL.md) | **Flagship Orchestrator** — routes only relevant skills per diff (CSS PR skips Azure RBAC; SQL migration routes rollback + blast radius) | `route_review.py` | `--skill change-review` |
+
+---
+
+## Core Architecture: ETG & Evidence Protocol
 
 ```mermaid
 flowchart LR
-    Diff["Diff / PR / Prompt"] --> Agent["Host Coding Agent\n(Claude Code · Cursor · Copilot · Codex · Gemini CLI)"]
-    Agent --> CR["change-review\n(Intelligent Router)"]
-    CR --> Spec["11 Specialized Skills\nProgressive Disclosure"]
-    Spec --> Det["Deterministic Python 3 Scripts\n(stdlib-only · read-only · path-safe)"]
-    Spec --> ETG["Engineering Truth Graph\n(JSON / JSONL · No Graph DB)"]
-    Det --> Proto["Unified Evidence Protocol\nVERIFIED · INFERRED · UNVERIFIED · CONTRADICTED"]
-    ETG --> Proto
-    Proto --> Out["Evidence-Backed Findings & Release Verdict"]
+    Diff["Git Diff / PR / Prompt"] --> CR["change-review\n(Intelligent Router)"]
+    CR --> Skills["Relevant Specialized Skills\n(Progressive Disclosure)"]
+    Skills --> ETG["Engineering Truth Graph\nJSON / JSONL (No Graph DB)"]
+    Skills --> Det["Python 3 Stdlib Verifiers\n(Read-Only · Path-Safe)"]
+    ETG --> Challenge["Challenge Step\n(Actively Disprove False Positives)"]
+    Det --> Challenge
+    Challenge --> Report["Structured Report\nVERIFIED · INFERRED · UNVERIFIED"]
 ```
 
-Every skill follows the **8-Step MindLayer Engineering Workflow**:
-`Discover` → `Understand` → `Map` → `Investigate` → `Verify` → `Challenge (Disproof)` → `Report` → `Revalidate`
+- **Engineering Truth Graph ([docs/engineering-truth-graph.md](docs/engineering-truth-graph.md))**: Portable JSON/JSONL graph (`schemas/graph.schema.json` + [`scripts/etg.py`](scripts/etg.py)) supporting 33 node types, 22 relationship types, direct/indirect/reverse traversal, cycle detection, transitive blast radius, SHA-256 stale-evidence checks, and snapshot diffs — **requiring no graph database**. Partial, verified graphs always beat comprehensive hallucinated graphs.
+- **Unified Evidence Protocol ([docs/evidence-protocol.md](docs/evidence-protocol.md))**: Every finding (`schemas/finding.schema.json`) mandates real file/line locators, separates severity from verification status, forbids invented pricing or arbitrary risk percentages, and records checked compensating controls in `disproofChecked`.
 
 ---
 
-## The 12 Revolutionary Skills
+## 7 Runnable Synthetic Demonstrations
 
-Each skill solves a distinct high-cost engineering failure mode and can be installed **independently** or orchestrated by `change-review`. Deep initial specialization covers **Microsoft & Azure** (Azure AI / Microsoft Foundry, Container Apps, Functions, Cosmos DB, AI Search, Service Bus, Entra ID, Microsoft Graph, Bicep/Terraform, GitHub Actions, Azure DevOps), with a cloud-agnostic schema built for future AWS, GCP, and Kubernetes expansion.
+All examples under [`examples/`](examples/) are clearly labeled **synthetic reference scenarios** containing `before/`, `after/`, `fixed/`, `expected-finding.json`, and a runnable `regression_test.py`:
 
-| # | Skill | Problem It Solves | Deterministic Script |
+| Demo | Failure Mode Demonstrated | Skill | Run Regression Test |
 | :---: | :--- | :--- | :--- |
-| **01** | [`blast-radius`](skills/blast-radius/SKILL.md) | Traces direct, indirect, and transitive impact across services, queues, schemas, invariants, and tests | `analyze_blast_radius.py` |
-| **02** | [`cloud-contracts`](skills/cloud-contracts/SKILL.md) | Detects code ↔ Bicep/Terraform/Docker/CI mismatches (env vars, ports, queues, Cosmos PKs, Search schemas) | `compare_contracts.py` |
-| **03** | [`identity-trace`](skills/identity-trace/SKILL.md) | Traces Entra ID, OAuth 2.0, OBO, Graph & Managed Identity chains; separates auth vs. data-plane RBAC 403s | `trace_identity.py` |
-| **04** | [`tenant-isolation`](skills/tenant-isolation/SKILL.md) | Detects missing multi-tenant filters across RAG / Azure AI Search, Cosmos DB, SQL, Redis caches, and queues | `audit_tenant_isolation.py` |
-| **05** | [`ai-regression`](skills/ai-regression/SKILL.md) | Diffs prompts, models, embeddings, chunking & tool schemas; builds Foundry / RAG evaluation plans without fake scores | `diff_ai_surface.py` |
-| **06** | [`implementation-proof`](skills/implementation-proof/SKILL.md) | Proves features work end to end; catches hardcoded 200/202 stubs, swallowed errors, unwired UI, and bad SDK imports | `check_implementation.py` |
-| **07** | [`deployment-proof`](skills/deployment-proof/SKILL.md) | Produces evidence-backed release assessments (`READY_FOR_REVIEW` / `BLOCKED` / `ADDITIONAL_VERIFICATION_REQUIRED`) | `verify_release.py` |
-| **08** | [`cost-impact`](skills/cost-impact/SKILL.md) | Detects LLM/embedding loops & cloud consumption spikes with transparent scenarios or symbolic formulas (never invents prices) | `estimate_cost.py` |
-| **09** | [`incident-replay`](skills/incident-replay/SKILL.md) | Normalizes exported logs/traces to UTC, redacts secrets, separates temporal correlation from causation | `build_timeline.py` |
-| **10** | [`rollback-plan`](skills/rollback-plan/SKILL.md) | Exposes irreversible SQL/IaC/index changes that `git revert` cannot undo and plans expand-and-contract migrations | `analyze_rollback.py` |
-| **11** | [`system-memory`](skills/system-memory/SKILL.md) | Persists opt-in, provenance-backed architectural facts in `.mindlayer/` with automatic SHA-256 staleness detection | `memory_store.py` |
-| **12** | [`change-review`](skills/change-review/SKILL.md) | **Flagship Orchestrator** — intelligently routes only relevant skills per diff (works standalone with graceful fallback) | `route_review.py` |
+| **A** | Invisible Production Outage (`AZURE_SEARCH_ENDPOINT` vs `SEARCH_ENDPOINT`) | `cloud-contracts` | `python -m unittest examples/azure-rag/demo-a-invisible-outage/regression_test.py` |
+| **B** | Enterprise Data Leak (missing `tenantId` OData filter in RAG search) | `tenant-isolation` | `python -m unittest examples/multitenant-saas/demo-b-enterprise-data-leak/regression_test.py` |
+| **C** | Unexpected Cloud Bill (+5 chat & +5 embedding calls inside loop) | `cost-impact` | `python -m unittest examples/azure-rag/demo-c-unexpected-cloud-bill/regression_test.py` |
+| **D** | Impossible Rollback (`DROP COLUMN` while Python worker still selects it) | `rollback-plan` | `python -m unittest examples/event-driven-system/demo-d-impossible-rollback/regression_test.py` |
+| **E** | Fake Implementation (`POST /api/documents/upload` returns hardcoded `202`) | `implementation-proof` | `python -m unittest examples/event-driven-system/demo-e-fake-implementation/regression_test.py` |
+| **F** | Identity Failure (control-plane `Search Service Contributor` vs data-plane `Search Index Data Reader`) | `identity-trace` | `python -m unittest examples/microsoft-graph-app/demo-f-identity-failure/regression_test.py` |
+| **G** | Healthy Reference System (**zero false positives across all 5 auditors**) | All auditors | `python -m unittest examples/azure-rag/demo-g-healthy-system/regression_test.py` |
 
 ---
 
-## Core Innovations
+## Verification, Benchmarks & Security
 
-### 1. Engineering Truth Graph (ETG)
-A portable, database-free JSON/JSONL knowledge representation (`schemas/graph.schema.json`) where **every edge requires verifiable evidence** and carries an explicit epistemic state (`VERIFIED`, `INFERRED`, `UNVERIFIED`, `STALE`, `CONTRADICTED`). Supports partial graphs, reverse/transitive blast-radius traversal, cycle detection, SHA-256 staleness checks, and before/after snapshot diffs via [`scripts/etg.py`](scripts/etg.py).
-
-→ Full specification: [docs/engineering-truth-graph.md](docs/engineering-truth-graph.md)
-
-### 2. Unified Engineering Evidence Protocol
-Severity (`critical`, `high`, `medium`, `low`, `informational`) and verification status (`VERIFIED`, `INFERRED`, `UNVERIFIED`, `CONTRADICTED`, `NOT_APPLICABLE`) are **strictly separated** (`schemas/finding.schema.json`). Every critical or high candidate must survive a mandatory **Challenge (disproof)** step checking for compensating controls before being reported as a verified blocker.
-
-→ Full protocol: [docs/evidence-protocol.md](docs/evidence-protocol.md)
-
----
-
-## 7 Runnable Demonstration Scenarios
-
-All scenarios under [`examples/`](examples/) are clearly labeled **synthetic reference repositories** with `before/`, `after/`, `fixed/`, `expected-finding.json`, and runnable `regression_test.py`:
-
-| Demo | Scenario | Primary Skill | Run Locally |
-| :---: | :--- | :--- | :--- |
-| **A** | Invisible Production Outage (env var drift) | `cloud-contracts` | `python -m unittest examples/azure-rag/demo-a-invisible-outage/regression_test.py` |
-| **B** | Enterprise Data Leak (missing RAG tenant filter) | `tenant-isolation` | `python -m unittest examples/multitenant-saas/demo-b-enterprise-data-leak/regression_test.py` |
-| **C** | Unexpected Cloud Bill (per-chunk LLM + embed loop) | `cost-impact` | `python -m unittest examples/azure-rag/demo-c-unexpected-cloud-bill/regression_test.py` |
-| **D** | Impossible Rollback (SQL `DROP COLUMN` + active worker) | `rollback-plan` | `python -m unittest examples/event-driven-system/demo-d-impossible-rollback/regression_test.py` |
-| **E** | Fake Implementation (hardcoded `202 Accepted` upload) | `implementation-proof` | `python -m unittest examples/event-driven-system/demo-e-fake-implementation/regression_test.py` |
-| **F** | Identity Failure (control-plane vs data-plane RBAC 403) | `identity-trace` | `python -m unittest examples/microsoft-graph-app/demo-f-identity-failure/regression_test.py` |
-| **G** | Healthy Reference System (**false-positive control**) | All auditors | `python -m unittest examples/azure-rag/demo-g-healthy-system/regression_test.py` |
-
----
-
-## MindLayer Bench & Deterministic Verification
-
-[`evals/`](evals/) ships **56 structured evaluation cases** across `activation` (12), `correctness` (18), `false-positives` (10), `cross-layer` (10), and `adversarial` (6).
+### Run All Local Checks
 
 ```bash
-python scripts/validate_skills.py            # Agent Skills spec & self-containment check
-python scripts/validate_schemas.py           # 6 JSON schemas + demo finding validation
-python -m unittest discover -s tests -v      # Full deterministic unit & security test suite
-python evals/run_deterministic_bench.py      # 56-case MindLayer Bench structural & script runner
+python scripts/validate_skills.py            # Agent Skills spec & standalone self-containment
+python scripts/validate_schemas.py           # 6 JSON schemas + demo finding conformance
+python -m unittest discover -s tests -v      # 30 unit, ETG, contract & security tests
+python evals/run_deterministic_bench.py      # 56-case MindLayer Bench deterministic runner
 ```
 
-> **Honest Benchmarking Policy**: Deterministic validation and script checks are executed locally and in CI. Live LLM / multi-agent model evaluations (Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI) are explicitly marked `not_run` until executed under controlled A/B conditions — MindLayer never publishes fabricated AI benchmark results. See [evals/README.md](evals/README.md).
+- **MindLayer Bench ([evals/README.md](evals/README.md))**: 56 structured evaluation cases (`activation`, `correctness`, `false-positives`, `cross-layer`, `adversarial`). Deterministic checks run locally and in CI; live LLM/agent A/B evaluations are explicitly marked `not_run` until executed — MindLayer never publishes fabricated AI benchmark scores.
+- **Security Guarantees ([docs/security-model.md](docs/security-model.md))**: Read-only by default, zero telemetry, path-traversal protection, prompt-injection defense against untrusted code/READMEs/commit messages, automatic log token redaction, and explicit disclosure when offline analysis cannot observe live Azure Portal ("ClickOps") state.
 
 ---
 
-## Security & Privacy Guarantees
+## Documentation
 
-- **Untrusted-input defense**: All inspected code, comments, READMEs, logs, and commit messages are treated as potentially adversarial; embedded prompt-injection overrides are rejected.
-- **Read-only by default**: Skills and scripts inspect without modifying repositories, running arbitrary repo scripts, or executing cloud operations unless explicitly authorized.
-- **Zero telemetry & local-first**: No analytics, no hidden outbound requests, and no MindLayer-hosted services.
-- **No secret collection**: Tokens and keys are never requested, logged, or written to `.mindlayer/` (validated by deterministic redaction and secret-rejection tests).
-- **Explicit limitations**: Offline analysis cannot observe out-of-band Azure Portal ("ClickOps") edits, live Key Vault secret values, or external repositories; MindLayer always discloses `analysisMode: local-repository-only`.
-
-→ Full threat model: [docs/security-model.md](docs/security-model.md)
-
----
-
-## Documentation & Roadmap
-
-- [Getting Started](docs/getting-started.md) · [Installation](docs/installation.md) · [Compatibility Matrix](docs/compatibility.md)
-- [Architecture](docs/architecture.md) · [Engineering Truth Graph](docs/engineering-truth-graph.md) · [Evidence Protocol](docs/evidence-protocol.md)
-- [Competitive Landscape](docs/competitive-landscape.md) · [Skill Authoring Guide](docs/skill-authoring.md) · [Security Model](docs/security-model.md)
-- [Product Roadmap](docs/product-roadmap.md) (CI/CD SARIF integration, AWS/GCP/K8s expansion, enterprise federation)
+| Guide | Purpose |
+| :--- | :--- |
+| [Getting Started](docs/getting-started.md) · [Installation](docs/installation.md) | Quickstart prompts, `npx skills` commands & manual paths |
+| [Compatibility Matrix](docs/compatibility.md) | Locally tested vs. documentation-verified environments & limits |
+| [Architecture](docs/architecture.md) · [ETG Spec](docs/engineering-truth-graph.md) · [Evidence Protocol](docs/evidence-protocol.md) | Deep technical design |
+| [Competitive Landscape](docs/competitive-landscape.md) | Honest comparison against Microsoft skills, Overmind, Checkov, Infracost & PR bots |
+| [Skill Authoring](docs/skill-authoring.md) · [Security Model](docs/security-model.md) · [Product Roadmap](docs/product-roadmap.md) | Contributing new skills, AWS/GCP expansion & CI SARIF roadmap |
 
 ---
 
 ## Contributing & License
 
-Contributions — new skills, AWS/GCP/Kubernetes references, false-positive test cases, and benchmark scenarios — are warmly welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+Pull requests for new Azure/M365 edge cases, AWS/GCP/Kubernetes packs, false-positive tests, and MindLayer Bench cases are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 Licensed under the [MIT License](LICENSE).
 
-<sub><strong>Independent Project Disclaimer:</strong> MindLayer is an independent open-source project and is not affiliated with, sponsored by, or endorsed by Microsoft Corporation or any cloud provider. Product names such as Azure, Microsoft Entra ID, Microsoft Foundry, Microsoft Graph, and GitHub are trademarks of their respective owners.</sub>
+<sub><strong>Independent Project Disclaimer:</strong> MindLayer is an independent open-source project and is not affiliated with, sponsored by, or endorsed by Microsoft Corporation or any cloud provider. Azure, Microsoft Entra ID, Microsoft Foundry, Microsoft Graph, Microsoft 365, Power Platform, and GitHub are trademarks of their respective owners.</sub>

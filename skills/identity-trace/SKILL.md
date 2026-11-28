@@ -44,7 +44,9 @@ Construct the hop-by-hop chain:
 ### 4. Investigate (Progressive Disclosure)
 Read **only** the relevant reference guides:
 - Entra ID, OAuth 2.0, OBO & Microsoft Graph failure modes → [references/entra-and-graph-flows.md](references/entra-and-graph-flows.md)
+- Microsoft Graph, SharePoint `Sites.Selected` & Teams SSO → [references/microsoft-graph-and-m365.md](references/microsoft-graph-and-m365.md)
 - Managed Identity, Azure data-plane RBAC & network confusion → [references/managed-identity-and-rbac.md](references/managed-identity-and-rbac.md)
+- Key Vault RBAC/Access Policy, ACR `AcrPull` & AKS Workload Identity → [references/key-vault-and-workload-identity.md](references/key-vault-and-workload-identity.md)
 - Official verified Microsoft sources → [references/official-sources.md](references/official-sources.md)
 
 ### 5. Verify

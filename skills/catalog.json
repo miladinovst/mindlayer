@@ -11,6 +11,7 @@
       "path": "skills/ai-regression",
       "references": [
         "agents-and-foundry-evals.md",
+        "microsoft-foundry-and-agent-framework.md",
         "official-sources.md",
         "rag-and-retrieval-regressions.md"
       ],
@@ -31,6 +32,7 @@
         "azure-ripple-patterns.md",
         "dependency-tracing.md",
         "official-sources.md",
+        "power-platform-and-m365-ripple.md",
         "risk-evidence-rules.md"
       ],
       "scripts": [
@@ -65,6 +67,9 @@
       "license": "MIT",
       "path": "skills/cloud-contracts",
       "references": [
+        "azure-apim-and-networking.md",
+        "azure-devops-and-azd.md",
+        "azure-functions.md",
         "compute-and-messaging.md",
         "data-and-search-contracts.md",
         "environment-variables.md",
@@ -86,6 +91,7 @@
       "path": "skills/cost-impact",
       "references": [
         "ai-and-rag-cost-drivers.md",
+        "azure-ai-search-and-cosmos-finops.md",
         "azure-infra-cost-drivers.md",
         "official-sources.md"
       ],
@@ -103,6 +109,7 @@
       "license": "MIT",
       "path": "skills/deployment-proof",
       "references": [
+        "azure-bicep-terraform-azd-gates.md",
         "official-sources.md",
         "ordering-and-observability.md",
         "release-prerequisites.md"
@@ -122,7 +129,9 @@
       "path": "skills/identity-trace",
       "references": [
         "entra-and-graph-flows.md",
+        "key-vault-and-workload-identity.md",
         "managed-identity-and-rbac.md",
+        "microsoft-graph-and-m365.md",
         "official-sources.md"
       ],
       "scripts": [
@@ -213,6 +222,7 @@
       "references": [
         "data-cache-and-async-isolation.md",
         "defensive-test-patterns.md",
+        "m365-sharepoint-and-power-platform-isolation.md",
         "official-sources.md",
         "rag-and-search-isolation.md"
       ],

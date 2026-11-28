@@ -42,7 +42,8 @@ Trace call multiplicity along the actual request path: e.g., `1 user request -> 
 ### 4. Investigate (Progressive Disclosure)
 Read **only** the relevant reference guides:
 - AI token, agent-loop & embedding cost amplification → [references/ai-and-rag-cost-drivers.md](references/ai-and-rag-cost-drivers.md)
-- Azure compute, Cosmos DB RU, logs & retry cost drivers → [references/azure-infra-cost-drivers.md](references/azure-infra-cost-drivers.md)
+- Azure AI Search replicas/Semantic Ranker, Cosmos DB RUs & Log Analytics FinOps → [references/azure-ai-search-and-cosmos-finops.md](references/azure-ai-search-and-cosmos-finops.md)
+- Azure compute, Functions, Container Apps & retry cost drivers → [references/azure-infra-cost-drivers.md](references/azure-infra-cost-drivers.md)
 - Official verified pricing & FinOps sources → [references/official-sources.md](references/official-sources.md)
 
 ### 5. Verify

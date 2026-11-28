@@ -42,6 +42,7 @@ Map deployment ordering dependencies:
 ### 4. Investigate (Progressive Disclosure)
 Read **only** the relevant reference guides:
 - Release prerequisite evidence matrix → [references/release-prerequisites.md](references/release-prerequisites.md)
+- Azure Bicep, Terraform, `azd`, ACR & Container Apps rollout gates → [references/azure-bicep-terraform-azd-gates.md](references/azure-bicep-terraform-azd-gates.md)
 - Health checks, monitoring & deployment ordering → [references/ordering-and-observability.md](references/ordering-and-observability.md)
 - Official verified Microsoft sources → [references/official-sources.md](references/official-sources.md)
 

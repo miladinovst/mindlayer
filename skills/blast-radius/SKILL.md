@@ -42,6 +42,7 @@ If `.mindlayer/architecture.json` (Engineering Truth Graph) exists and is fresh,
 Open **only** the reference protocols relevant to the changed artifacts:
 - Code, API & event contract ripple tracing → [references/dependency-tracing.md](references/dependency-tracing.md)
 - Database, messaging & Azure compute impact rules → [references/azure-ripple-patterns.md](references/azure-ripple-patterns.md)
+- Power Platform, Logic Apps, Copilot Studio & M365 ripple risks → [references/power-platform-and-m365-ripple.md](references/power-platform-and-m365-ripple.md)
 - Risk evidence rules (no arbitrary percentages) → [references/risk-evidence-rules.md](references/risk-evidence-rules.md)
 - Official sources → [references/official-sources.md](references/official-sources.md)
 

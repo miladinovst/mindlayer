@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "0.1.0",
+  "repository": {
+    "name": "azure-rag-enterprise",
+    "branch": "main",
+    "partial": true
+  },
+  "generatedAt": "2026-11-28T10:00:00Z",
+  "nodes": [
+    {"id": "application:web-portal", "kind": "application", "name": "web-portal", "status": "VERIFIED", "ecosystem": "azure"},
+    {"id": "service:document-api", "kind": "service", "name": "document-api", "status": "VERIFIED", "ecosystem": "azure"},
+    {"id": "service:indexing-worker", "kind": "service", "name": "indexing-worker", "status": "VERIFIED", "ecosystem": "azure"},
+    {"id": "message-queue:document-events", "kind": "message-queue", "name": "document-events", "status": "VERIFIED", "ecosystem": "azure"},
+    {"id": "database-schema:documents", "kind": "database-schema", "name": "documents", "status": "VERIFIED", "ecosystem": "azure"},
+    {"id": "vector-index:docs-index", "kind": "vector-index", "name": "docs-index", "status": "VERIFIED", "ecosystem": "azure"},
+    {"id": "business-invariant:tenant-isolation", "kind": "business-invariant", "name": "All searches enforce tenantId filter", "status": "VERIFIED", "ecosystem": "azure"},
+    {"id": "test:rag-contract-suite", "kind": "test", "name": "rag-contract-suite", "status": "VERIFIED", "ecosystem": "generic"}
+  ],
+  "edges": [
+    {
+      "source": "application:web-portal",
+      "relationship": "CALLS",
+      "target": "service:document-api",
+      "status": "VERIFIED",
+      "evidence": [{"type": "source-code", "locator": "web/api.ts", "observation": "Calls /api/documents"}]
+    },
+    {
+      "source": "service:document-api",
+      "relationship": "PUBLISHES_TO",
+      "target": "message-queue:document-events",
+      "status": "VERIFIED",
+      "evidence": [{"type": "source-code", "locator": "api/upload.ts", "observation": "Publishes upload event"}]
+    },
+    {
+      "source": "service:indexing-worker",
+      "relationship": "SUBSCRIBES_TO",
+      "target": "message-queue:document-events",
+      "status": "VERIFIED",
+      "evidence": [{"type": "source-code", "locator": "worker/index.ts", "observation": "Consumes document-events"}]
+    },
+    {
+      "source": "service:document-api",
+      "relationship": "READS_FROM",
+      "target": "database-schema:documents",
+      "status": "VERIFIED",
+      "evidence": [{"type": "source-code", "locator": "api/repo.ts", "observation": "Queries documents table"}]
+    },
+    {
+      "source": "service:indexing-worker",
+      "relationship": "WRITES_TO",
+      "target": "database-schema:documents",
+      "status": "VERIFIED",
+      "evidence": [{"type": "source-code", "locator": "worker/repo.ts", "observation": "Updates document status"}]
+    },
+    {
+      "source": "service:indexing-worker",
+      "relationship": "INDEXES",
+      "target": "vector-index:docs-index",
+      "status": "VERIFIED",
+      "evidence": [{"type": "source-code", "locator": "worker/indexer.ts", "observation": "Uploads chunks to docs-index"}]
+    },
+    {
+      "source": "business-invariant:tenant-isolation",
+      "relationship": "DEPENDS_ON",
+      "target": "service:document-api",
+      "status": "VERIFIED",
+      "evidence": [{"type": "documentation", "locator": "docs/security.md", "observation": "Tenant isolation applies to document-api"}]
+    },
+    {
+      "source": "test:rag-contract-suite",
+      "relationship": "VALIDATED_BY",
+      "target": "service:document-api",
+      "status": "VERIFIED",
+      "evidence": [{"type": "test", "locator": "tests/rag.test.ts", "observation": "Covers document-api contracts"}]
+    }
+  ],
+  "knownGaps": [
+    "External Power Automate flows calling /api/documents are not in this repository."
+  ]
+}

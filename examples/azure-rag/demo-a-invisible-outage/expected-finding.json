@@ -1,0 +1,39 @@
+{
+  "id": "ML-CONTRACT-001",
+  "type": "configuration-mismatch",
+  "title": "Environment variable contract mismatch: 'AZURE_SEARCH_ENDPOINT' vs 'SEARCH_ENDPOINT'",
+  "severity": "high",
+  "status": "VERIFIED",
+  "skill": "cloud-contracts",
+  "affectedComponents": [
+    "src/config.ts",
+    "infra/app.bicep"
+  ],
+  "evidence": [
+    {
+      "type": "source-code",
+      "locator": "src/config.ts",
+      "path": "src/config.ts",
+      "lineStart": 7,
+      "lineEnd": 7,
+      "observation": "Application reads environment variable 'AZURE_SEARCH_ENDPOINT' without fallback.",
+      "method": "deterministic-script"
+    },
+    {
+      "type": "infrastructure",
+      "locator": "infra/app.bicep",
+      "path": "infra/app.bicep",
+      "lineStart": 15,
+      "lineEnd": 15,
+      "observation": "Bicep Container App supplies 'SEARCH_ENDPOINT' instead of 'AZURE_SEARCH_ENDPOINT'.",
+      "method": "deterministic-script"
+    }
+  ],
+  "explanation": "Application code expects AZURE_SEARCH_ENDPOINT while infrastructure provisions SEARCH_ENDPOINT.",
+  "operationalImpact": "Container starts and throws 'Missing AZURE_SEARCH_ENDPOINT', causing an immediate runtime outage despite clean build and IaC validation.",
+  "remediation": "Rename SEARCH_ENDPOINT to AZURE_SEARCH_ENDPOINT in infra/app.bicep (or align src/config.ts during staged rollout).",
+  "verification": "Run skills/cloud-contracts/scripts/compare_contracts.py and execute regression_test.py.",
+  "limitations": [
+    "Local repository analysis only; external Azure App Configuration overrides were not queried."
+  ]
+}

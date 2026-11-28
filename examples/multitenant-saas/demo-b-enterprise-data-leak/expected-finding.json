@@ -1,0 +1,30 @@
+{
+  "id": "ML-TENANT-001",
+  "type": "missing-tenant-search-filter",
+  "title": "Search query in src/ragSearch.ts:14 omits tenant isolation filter",
+  "severity": "critical",
+  "status": "VERIFIED",
+  "skill": "tenant-isolation",
+  "affectedComponents": [
+    "src/ragSearch.ts",
+    "azure-ai-search"
+  ],
+  "evidence": [
+    {
+      "type": "source-code",
+      "locator": "src/ragSearch.ts",
+      "path": "src/ragSearch.ts",
+      "lineStart": 14,
+      "lineEnd": 18,
+      "observation": "searchClient.search() executes without a tenantId OData filter even though AuthContext carries tenantId.",
+      "method": "deterministic-script"
+    }
+  ],
+  "explanation": "Semantic search refactor removed the mandatory OData tenantId filter while leaving authentication intact.",
+  "operationalImpact": "Cross-tenant private documents can be retrieved and leaked through RAG answers.",
+  "remediation": "Validate auth.tenantId from verified JWT claims and enforce `filter: \"tenantId eq '<validatedTenantId>'\"` unconditionally.",
+  "verification": "Run skills/tenant-isolation/scripts/audit_tenant_isolation.py and two-tenant synthetic defensive test.",
+  "limitations": [
+    "Local static audit only; Azure AI Search index schema filterable attribute should also be confirmed."
+  ]
+}

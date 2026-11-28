@@ -1,0 +1,38 @@
+name: Validate MindLayer
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Spec, Schema, Unit & Bench Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Agent Skills specification compliance
+        run: python scripts/validate_skills.py
+
+      - name: Validate JSON schemas and fixtures
+        run: python scripts/validate_schemas.py
+
+      - name: Run deterministic unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Run deterministic MindLayer Bench validation
+        run: python evals/run_deterministic_bench.py
+
+      - name: Verify self-contained skill package build
+        run: python scripts/build_skill_packages.py --verify

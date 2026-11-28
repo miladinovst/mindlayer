@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mindlayer.dev/schemas/report.schema.json",
+  "title": "MindLayer Analysis Report",
+  "description": "Structured engineering report emitted by MindLayer skills and deterministic scripts.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "skill",
+    "scope",
+    "generatedAt",
+    "analysisMode",
+    "recommendation",
+    "summary",
+    "findings",
+    "unknowns",
+    "verificationActions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "skill": { "type": "string", "minLength": 2 },
+    "scope": { "type": "string", "minLength": 2 },
+    "generatedAt": { "type": "string", "minLength": 10 },
+    "analysisMode": {
+      "type": "string",
+      "enum": ["local-repository-only", "hybrid-local-and-authorized-cloud", "exported-artifacts"]
+    },
+    "recommendation": {
+      "type": "string",
+      "enum": [
+        "READY_FOR_REVIEW",
+        "BLOCKED_BY_VERIFIED_ISSUES",
+        "ADDITIONAL_VERIFICATION_REQUIRED",
+        "NO_ISSUES_DETECTED"
+      ]
+    },
+    "summary": { "type": "string", "minLength": 10 },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "finding.schema.json" }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "verificationActions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "skillsInvoked": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

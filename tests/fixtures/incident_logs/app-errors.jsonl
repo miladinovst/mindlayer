@@ -1,0 +1,2 @@
+{"timestamp": "2026-11-27T13:58:12Z", "message": "HTTP 403 Forbidden from Azure AI Search Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.fake.token"}
+{"timestamp": "2026-11-27T14:06:01Z", "message": "HTTP 403 Forbidden persists after deploy v2.4 api-key=supersecret123"}

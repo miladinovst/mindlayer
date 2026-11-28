@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mindlayer.dev/schemas/graph.schema.json",
+  "title": "MindLayer Engineering Truth Graph (ETG)",
+  "description": "Portable, evidence-backed representation of system nodes and relationships requiring no graph database.",
+  "type": "object",
+  "required": ["schemaVersion", "repository", "generatedAt", "nodes", "edges"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "repository": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "commit": { "type": "string" },
+        "branch": { "type": "string" },
+        "partial": { "type": "boolean", "default": true }
+      }
+    },
+    "generatedAt": {
+      "type": "string",
+      "minLength": 10
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "name", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*:[a-zA-Z0-9._/@-]+$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "application",
+              "service",
+              "module",
+              "function",
+              "api-endpoint",
+              "api-contract",
+              "infrastructure-resource",
+              "database",
+              "database-schema",
+              "data-partition",
+              "message-queue",
+              "event-publisher",
+              "event-consumer",
+              "scheduled-job",
+              "environment-variable",
+              "configuration-value",
+              "managed-identity",
+              "service-principal",
+              "role-assignment",
+              "permission",
+              "secret-reference",
+              "deployment-environment",
+              "ci-cd-pipeline",
+              "ai-model-deployment",
+              "ai-agent",
+              "agent-tool",
+              "prompt",
+              "vector-index",
+              "embedding-model",
+              "business-invariant",
+              "test",
+              "incident",
+              "architectural-decision"
+            ]
+          },
+          "name": { "type": "string", "minLength": 1 },
+          "status": {
+            "type": "string",
+            "enum": ["VERIFIED", "INFERRED", "UNVERIFIED", "STALE", "CONTRADICTED"]
+          },
+          "ecosystem": {
+            "type": "string",
+            "enum": ["azure", "microsoft-365", "github", "aws", "gcp", "kubernetes", "generic"],
+            "default": "azure"
+          },
+          "attributes": { "type": "object" },
+          "evidence": {
+            "type": "array",
+            "items": { "$ref": "evidence.schema.json" }
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source", "relationship", "target", "status", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "source": { "type": "string", "minLength": 3 },
+          "relationship": {
+            "type": "string",
+            "enum": [
+              "CALLS",
+              "DEPENDS_ON",
+              "READS_FROM",
+              "WRITES_TO",
+              "PUBLISHES_TO",
+              "SUBSCRIBES_TO",
+              "AUTHENTICATES_WITH",
+              "AUTHORIZED_BY",
+              "CONFIGURED_BY",
+              "DEPLOYED_TO",
+              "DEPLOYED_BY",
+              "PROTECTED_BY",
+              "IMPLEMENTS",
+              "VALIDATED_BY",
+              "CONSUMES",
+              "PRODUCES",
+              "INDEXES",
+              "RETRIEVES_FROM",
+              "USES_MODEL",
+              "VIOLATES",
+              "AFFECTS",
+              "REPLACES"
+            ]
+          },
+          "target": { "type": "string", "minLength": 3 },
+          "status": {
+            "type": "string",
+            "enum": ["VERIFIED", "INFERRED", "UNVERIFIED", "STALE", "CONTRADICTED"]
+          },
+          "discoveryMethod": {
+            "type": "string",
+            "enum": ["deterministic", "model-assisted", "hybrid"],
+            "default": "deterministic"
+          },
+          "attributes": { "type": "object" },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "evidence.schema.json" }
+          }
+        }
+      }
+    },
+    "knownGaps": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Explicitly documented dynamic, external, or inaccessible dependencies not captured in this partial graph."
+    }
+  }
+}

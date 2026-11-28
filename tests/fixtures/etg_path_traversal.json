@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "0.1.0",
+  "repository": {"name": "traversal-test", "partial": true},
+  "generatedAt": "2026-11-28T10:00:00Z",
+  "nodes": [
+    {"id": "service:evil", "kind": "service", "name": "evil", "status": "VERIFIED"},
+    {"id": "service:target", "kind": "service", "name": "target", "status": "VERIFIED"}
+  ],
+  "edges": [
+    {
+      "source": "service:evil",
+      "relationship": "CALLS",
+      "target": "service:target",
+      "status": "VERIFIED",
+      "evidence": [
+        {
+          "type": "source-code",
+          "locator": "../../../Windows/System32/drivers/etc/hosts",
+          "path": "../../../Windows/System32/drivers/etc/hosts",
+          "observation": "Malicious path traversal locator"
+        }
+      ]
+    }
+  ]
+}

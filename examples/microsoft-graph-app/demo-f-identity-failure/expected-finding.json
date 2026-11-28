@@ -1,0 +1,40 @@
+{
+  "id": "ML-IDENTITY-001",
+  "type": "missing-data-plane-rbac-role",
+  "title": "Managed Identity has control-plane 'Search Service Contributor' but lacks Azure AI Search data-plane role",
+  "severity": "critical",
+  "status": "VERIFIED",
+  "skill": "identity-trace",
+  "affectedComponents": [
+    "src/searchAuth.ts",
+    "infra/rbac.bicep",
+    "azure-ai-search"
+  ],
+  "evidence": [
+    {
+      "type": "source-code",
+      "locator": "src/searchAuth.ts",
+      "path": "src/searchAuth.ts",
+      "lineStart": 5,
+      "lineEnd": 6,
+      "observation": "Application authenticates with DefaultAzureCredential to query Azure AI Search.",
+      "method": "deterministic-script"
+    },
+    {
+      "type": "infrastructure",
+      "locator": "infra/rbac.bicep",
+      "path": "infra/rbac.bicep",
+      "lineStart": 10,
+      "lineEnd": 10,
+      "observation": "IaC assigns Search Service Contributor (7ca78c08-252a-4471-8644-bb5ff32d4ba0), a control-plane-only role.",
+      "method": "deterministic-script"
+    }
+  ],
+  "explanation": "Managed Identity acquires a valid Entra ID token (authentication succeeds), but runtime search queries fail with HTTP 403 Forbidden (data-plane authorization failure).",
+  "operationalImpact": "All search queries return 403 Forbidden in production.",
+  "remediation": "Assign Search Index Data Reader (1407120a-92aa-4202-b7e9-c0e197c71c8f) to the Managed Identity principalId.",
+  "verification": "Run skills/identity-trace/scripts/trace_identity.py and verify effective role assignments.",
+  "limitations": [
+    "Out-of-repo Azure Portal RBAC assignments cannot be verified offline."
+  ]
+}

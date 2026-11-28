@@ -1,0 +1,30 @@
+{
+  "id": "ML-PROOF-001",
+  "type": "fake-mutating-endpoint",
+  "title": "Mutating endpoint '/api/documents/upload' returns success without observable persistence or dispatch",
+  "severity": "critical",
+  "status": "VERIFIED",
+  "skill": "implementation-proof",
+  "affectedComponents": [
+    "src/routes.ts",
+    "/api/documents/upload"
+  ],
+  "evidence": [
+    {
+      "type": "source-code",
+      "locator": "src/routes.ts",
+      "path": "src/routes.ts",
+      "lineStart": 8,
+      "lineEnd": 15,
+      "observation": "Handler for '/api/documents/upload' returns HTTP 202 with hardcoded status 'queued' without calling storage, database, or Service Bus.",
+      "method": "deterministic-script"
+    }
+  ],
+  "explanation": "The upload endpoint responds as if ingestion succeeded while discarding the request.",
+  "operationalImpact": "Silent data loss; users see 'queued' confirmations while zero documents are persisted or indexed.",
+  "remediation": "Wire /api/documents/upload to Blob Storage / Service Bus sender.sendMessages() and propagate errors.",
+  "verification": "Run skills/implementation-proof/scripts/check_implementation.py and add an integration test asserting Service Bus dispatch.",
+  "limitations": [
+    "Static side-effect inspection only; verify live queue delivery in integration tests."
+  ]
+}

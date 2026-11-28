@@ -1,0 +1,1 @@
+{"name": "sdk-check", "dependencies": {"@azure/identity": "^4.5.0"}}

@@ -1,0 +1,39 @@
+{
+  "id": "ML-ROLLBACK-001",
+  "type": "irreversible-drop-column",
+  "title": "Irreversible drop-column of 'legacy_billing_tier' breaks active consumer(s) and cannot be undone by git revert",
+  "severity": "critical",
+  "status": "VERIFIED",
+  "skill": "rollback-plan",
+  "affectedComponents": [
+    "migrations/002_drop_legacy_tier.sql",
+    "workers/invoiceWorker.py"
+  ],
+  "evidence": [
+    {
+      "type": "schema",
+      "locator": "migrations/002_drop_legacy_tier.sql",
+      "path": "migrations/002_drop_legacy_tier.sql",
+      "lineStart": 2,
+      "lineEnd": 2,
+      "observation": "Destructive irreversible operation (drop-column) targeting 'legacy_billing_tier'.",
+      "method": "deterministic-script"
+    },
+    {
+      "type": "source-code",
+      "locator": "workers/invoiceWorker.py",
+      "path": "workers/invoiceWorker.py",
+      "lineStart": 3,
+      "lineEnd": 3,
+      "observation": "Active background worker still selects 'legacy_billing_tier'.",
+      "method": "deterministic-script"
+    }
+  ],
+  "explanation": "Dropping legacy_billing_tier destroys production data and immediately breaks workers/invoiceWorker.py.",
+  "operationalImpact": "Background invoice processing fails with invalid column errors and git revert cannot restore dropped column values.",
+  "remediation": "Use a multi-phase expand-and-contract migration: migrate invoiceWorker.py to plan_code first, take a backup, then drop legacy_billing_tier in a later release.",
+  "verification": "Run skills/rollback-plan/scripts/analyze_rollback.py and confirm zero worker references remain.",
+  "limitations": [
+    "External BI/ETL pipelines reading the database are not observable locally."
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "project": "MindLayer",
+  "schemaVersion": "0.1.0",
+  "skillCount": 12,
+  "skills": [
+    {
+      "name": "ai-regression",
+      "description": "Detects behavioral, retrieval, tool-calling, groundedness, structured-output, and prompt-injection regression risks in Microsoft Foundry, Azure OpenAI, Copilot Studio, RAG, and agentic workflows when prompts, models, embeddings, chunking, or tool schemas change. Use before shipping changes to AI pipelines or agent instructions.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "path": "skills/ai-regression",
+      "references": [
+        "agents-and-foundry-evals.md",
+        "official-sources.md",
+        "rag-and-retrieval-regressions.md"
+      ],
+      "scripts": [
+        "diff_ai_surface.py"
+      ],
+      "assets": [
+        "ai-eval-plan.md"
+      ]
+    },
+    {
+      "name": "blast-radius",
+      "description": "Determines direct, indirect, and transitive system impact of a proposed code, schema, API, event, AI configuration, or infrastructure change before implementation or deployment. Use when asked what will break if something changes, when refactoring services, analyzing pull requests, or planning database and Azure Function changes.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "path": "skills/blast-radius",
+      "references": [
+        "azure-ripple-patterns.md",
+        "dependency-tracing.md",
+        "official-sources.md",
+        "risk-evidence-rules.md"
+      ],
+      "scripts": [
+        "analyze_blast_radius.py"
+      ],
+      "assets": [
+        "blast-radius-report.md"
+      ]
+    },
+    {
+      "name": "change-review",
+      "description": "Flagship MindLayer orchestrator that analyzes a pull request, git diff, commit, branch, infrastructure plan, or natural-language change request by intelligently routing only the relevant engineering verification checks (blast radius, cloud contracts, identity, tenant isolation, AI regressions, implementation proof, cost impact, deployment proof, and rollback safety). Use for pre-merge PR reviews and release readiness checks.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "path": "skills/change-review",
+      "references": [
+        "routing-matrix.md",
+        "standalone-core-checks.md",
+        "verdict-rules.md"
+      ],
+      "scripts": [
+        "route_review.py"
+      ],
+      "assets": [
+        "change-review-report.md"
+      ]
+    },
+    {
+      "name": "cloud-contracts",
+      "description": "Detects and verifies mismatches between application code, Azure infrastructure (Bicep, Terraform, ARM), environment variables, managed identities, Cosmos DB partition keys, Azure AI Search schemas, container ports, and CI/CD pipelines. Use before Azure deployments, when investigating configuration drift, or when reviewing code or infrastructure changes.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "path": "skills/cloud-contracts",
+      "references": [
+        "compute-and-messaging.md",
+        "data-and-search-contracts.md",
+        "environment-variables.md",
+        "managed-identity-contracts.md",
+        "official-sources.md"
+      ],
+      "scripts": [
+        "compare_contracts.py"
+      ],
+      "assets": [
+        "contract-report.md"
+      ]
+    },
+    {
+      "name": "cost-impact",
+      "description": "Identifies cloud and AI financial consequences of code or infrastructure changes before deployment \u2014 including extra Azure OpenAI / Foundry LLM calls, redundant embedding generation, Cosmos DB RU amplification, Function executions, container scaling, log ingestion, and retry storms. Produces transparent symbolic formulas or low/expected/high scenarios using supplied or verified pricing.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "path": "skills/cost-impact",
+      "references": [
+        "ai-and-rag-cost-drivers.md",
+        "azure-infra-cost-drivers.md",
+        "official-sources.md"
+      ],
+      "scripts": [
+        "estimate_cost.py"
+      ],
+      "assets": [
+        "cost-impact-report.md"
+      ]
+    },
+    {
+      "name": "deployment-proof",
+      "description": "Produces evidence-backed release readiness assessments instead of generic deployment checklists by verifying builds, tests, infrastructure validation, configuration contracts, database migrations, secret references, identity permissions, health probes, monitoring, deployment ordering, and rollback prerequisites. Use before staging or production releases.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "path": "skills/deployment-proof",
+      "references": [
+        "official-sources.md",
+        "ordering-and-observability.md",
+        "release-prerequisites.md"
+      ],
+      "scripts": [
+        "verify_release.py"
+      ],
+      "assets": [
+        "release-assessment.md"
+      ]
+    },
+    {
+      "name": "identity-trace",
+      "description": "Traces end-to-end authentication and authorization chains across Microsoft Entra ID, OAuth 2.0, OIDC, Managed Identities, App Registrations, On-Behalf-Of (OBO) flows, Microsoft Graph, and Azure data-plane RBAC. Use when debugging 401/403 failures, reviewing identity/RBAC changes, or verifying token audiences and permissions before deployment.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "path": "skills/identity-trace",
+      "references": [
+        "entra-and-graph-flows.md",
+        "managed-identity-and-rbac.md",
+        "official-sources.md"
+      ],
+      "scripts": [
+        "trace_identity.py"
+      ],
+      "assets": [
+        "identity-trace-report.md"
+      ]
+    },
+    {
+      "name": "implementation-proof",
+      "description": "Verifies whether AI-generated or human-written features actually work end to end rather than returning hardcoded success, swallowing exceptions, calling nonexistent SDK methods, or leaving UI buttons and backend handlers unwired. Use to audit claimed features, PR completions, or generated codebases before merge.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "path": "skills/implementation-proof",
+      "references": [
+        "official-sources.md",
+        "sdk-and-test-verification.md",
+        "stub-and-fake-detection.md"
+      ],
+      "scripts": [
+        "check_implementation.py"
+      ],
+      "assets": [
+        "proof-report.md"
+      ]
+    },
+    {
+      "name": "incident-replay",
+      "description": "Reconstructs production incidents from exported logs, Azure Monitor / Application Insights traces, Git history, deployment records, Resource Graph changes, and configuration snapshots \u2014 producing normalized timelines, causal vs. correlated hypotheses, supporting and contradictory evidence, verified root causes only when proven, and regression tests. Use for post-incident forensics and outage triage.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "path": "skills/incident-replay",
+      "references": [
+        "azure-forensic-signals.md",
+        "causal-reasoning-protocol.md",
+        "official-sources.md"
+      ],
+      "scripts": [
+        "build_timeline.py"
+      ],
+      "assets": [
+        "incident-replay-report.md"
+      ]
+    },
+    {
+      "name": "rollback-plan",
+      "description": "Determines whether proposed database migrations, infrastructure changes, API/message schema updates, secret rotations, or AI index/model changes can be safely reversed, identifying irreversible operations, broken downstream readers, backup requirements, and roll-forward strategies. Use before deploying migrations or breaking infrastructure changes.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "path": "skills/rollback-plan",
+      "references": [
+        "azure-state-reversibility.md",
+        "database-reversibility.md",
+        "official-sources.md"
+      ],
+      "scripts": [
+        "analyze_rollback.py"
+      ],
+      "assets": [
+        "rollback-plan.md"
+      ]
+    },
+    {
+      "name": "system-memory",
+      "description": "Preserves verified architectural knowledge, Engineering Truth Graph relationships, cloud contracts, business invariants, and architectural decisions inside an optional local .mindlayer/ directory with file-line provenance and automatic SHA-256 staleness detection across coding agents and sessions. Use when initializing, inspecting, refreshing, or querying persistent project engineering knowledge.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "path": "skills/system-memory",
+      "references": [
+        "memory-schema-and-freshness.md",
+        "official-sources.md",
+        "privacy-and-hygiene.md"
+      ],
+      "scripts": [
+        "memory_store.py"
+      ],
+      "assets": [
+        "memory-summary.md"
+      ]
+    },
+    {
+      "name": "tenant-isolation",
+      "description": "Detects cross-tenant data leaks and missing authorization boundaries across multi-tenant APIs, Azure AI Search RAG pipelines, Cosmos DB partitions, SQL queries, caches, blob storage, message queues, background jobs, and AI agent conversation state. Use when auditing multi-tenant apps, reviewing RAG retrieval changes, or checking tenant scoping.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "path": "skills/tenant-isolation",
+      "references": [
+        "data-cache-and-async-isolation.md",
+        "defensive-test-patterns.md",
+        "official-sources.md",
+        "rag-and-search-isolation.md"
+      ],
+      "scripts": [
+        "audit_tenant_isolation.py"
+      ],
+      "assets": [
+        "tenant-isolation-report.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "ML-COST-001",
+  "type": "ai-call-amplification",
+  "title": "Proposed change adds +5 chat call(s) and +5 embedding call(s) per request (assuming loop N=5)",
+  "severity": "high",
+  "status": "VERIFIED",
+  "skill": "cost-impact",
+  "affectedComponents": [
+    "src/agent.ts"
+  ],
+  "evidence": [
+    {
+      "type": "source-code",
+      "locator": "src/agent.ts",
+      "path": "src/agent.ts",
+      "lineStart": 8,
+      "lineEnd": 12,
+      "observation": "Inside `for (const doc of docs)` loop, executes both openai.embeddings.create() and openai.chat.completions.create() per document.",
+      "method": "deterministic-script"
+    }
+  ],
+  "explanation": "Model calls per request jump from 1 chat + 1 embedding to (1 + N) chat + (1 + N) embedding calls.",
+  "operationalImpact": "6x multiplication in token consumption and significant end-to-end latency regression.",
+  "remediation": "Remove per-document embedding/LLM calls inside the loop and use Azure AI Search semantic ranker or single-prompt synthesis.",
+  "verification": "Run skills/cost-impact/scripts/estimate_cost.py comparing before vs fixed.",
+  "limitations": [
+    "Pricing requires user-supplied or verified official Azure OpenAI unit rates; script never invents prices."
+  ]
+}

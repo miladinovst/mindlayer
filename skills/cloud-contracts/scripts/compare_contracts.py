@@ -50,6 +50,7 @@ QUEUE_CODE_RE = re.compile(r"""(?:createSender|createReceiver|service_bus_queue_
 QUEUE_BICEP_RE = re.compile(r"""Microsoft\.ServiceBus/namespaces/queues[^}]*?name\s*:\s*['"]([a-z0-9][a-z0-9_-]{2,})['"]""", re.DOTALL)
 COSMOS_PK_BICEP_RE = re.compile(r"""partitionKey\s*:\s*\{[^}]*?paths\s*:\s*\[\s*['"](/[^'"]+)['"]""", re.DOTALL)
 COSMOS_PK_CODE_RE = re.compile(r"""partitionKey\s*[:=]\s*['"](/[a-zA-Z0-9_/]+)['"]""")
+AZD_TAG_BICEP_RE = re.compile(r"""['"]azd-service-name['"]\s*:\s*['"]([a-zA-Z0-9_-]+)['"]""")
 
 
 def safe_root(path: Path) -> Path:
@@ -89,6 +90,8 @@ def analyze_contracts(target_dir: Path) -> dict[str, Any]:
     infra_queues: set[str] = set()
     infra_pks: list[dict[str, Any]] = []
     code_pks: list[dict[str, Any]] = []
+    azd_yaml_services: list[dict[str, Any]] = []
+    azd_bicep_tags: dict[str, dict[str, Any]] = {}
 
     code_exts = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".py", ".cs"}
     infra_exts = {".bicep", ".tf", ".yml", ".yaml"}
@@ -126,6 +129,20 @@ def analyze_contracts(target_dir: Path) -> dict[str, Any]:
                 if m:
                     docker_ports.append({"port": int(m.group(1)), "path": rel, "line": idx})
 
+        elif f.name in {"azure.yaml", "azure.yml"}:
+            in_services = False
+            for idx, line in enumerate(lines, start=1):
+                if re.match(r"^services\s*:\s*$", line):
+                    in_services = True
+                    continue
+                if in_services:
+                    if line and not line.startswith((" ", "\t", "#")):
+                        in_services = False
+                        continue
+                    m_svc = re.match(r"^  ([a-zA-Z0-9_-]+)\s*:\s*$", line)
+                    if m_svc:
+                        azd_yaml_services.append({"service": m_svc.group(1), "path": rel, "line": idx})
+
         elif f.suffix in infra_exts:
             for idx, line in enumerate(lines, start=1):
                 if f.suffix == ".bicep":
@@ -149,6 +166,9 @@ def analyze_contracts(target_dir: Path) -> dict[str, Any]:
                 for m in COSMOS_PK_BICEP_RE.finditer(text):
                     line_no = text[: m.start()].count("\n") + 1
                     infra_pks.append({"partitionKey": m.group(1), "path": rel, "line": line_no})
+                for m in AZD_TAG_BICEP_RE.finditer(text):
+                    line_no = text[: m.start()].count("\n") + 1
+                    azd_bicep_tags[m.group(1)] = {"path": rel, "line": line_no}
 
     findings: list[dict[str, Any]] = []
     finding_num = 1
@@ -291,6 +311,39 @@ def analyze_contracts(target_dir: Path) -> dict[str, Any]:
                     "remediation": f"Provision queue '{cq['queue']}' in Bicep/Terraform or fix queue name in code.",
                     "verification": "Re-run scripts/compare_contracts.py and validate IaC deployment template.",
                     "limitations": ["Out-of-band queues provisioned outside this repository cannot be detected offline."],
+                })
+                finding_num += 1
+
+    # Azure Developer CLI (azd) azure.yaml service <-> Bicep 'azd-service-name' tag contract
+    if azd_yaml_services and azd_bicep_tags:
+        for svc in azd_yaml_services:
+            sname = svc["service"]
+            if sname not in azd_bicep_tags:
+                close_tags = difflib.get_close_matches(sname, list(azd_bicep_tags.keys()), n=1, cutoff=0.45)
+                evidence = [
+                    {"type": "configuration", "locator": svc["path"], "path": svc["path"], "lineStart": svc["line"], "lineEnd": svc["line"], "observation": f"azure.yaml declares service '{sname}'.", "method": "deterministic-script"},
+                ]
+                affected = [svc["path"]]
+                if close_tags:
+                    bt = azd_bicep_tags[close_tags[0]]
+                    affected.append(bt["path"])
+                    evidence.append(
+                        {"type": "infrastructure", "locator": bt["path"], "path": bt["path"], "lineStart": bt["line"], "lineEnd": bt["line"], "observation": f"Bicep sets 'azd-service-name': '{close_tags[0]}' instead of '{sname}'.", "method": "deterministic-script"}
+                    )
+                findings.append({
+                    "id": f"ML-CONTRACT-{finding_num:03d}",
+                    "type": "azd-service-tag-mismatch",
+                    "title": f"azd service '{sname}' in {svc['path']} does not match Bicep 'azd-service-name' tags {sorted(azd_bicep_tags.keys())}",
+                    "severity": "high",
+                    "status": "VERIFIED",
+                    "skill": "cloud-contracts",
+                    "affectedComponents": affected,
+                    "evidence": evidence,
+                    "explanation": "Azure Developer CLI matches services in azure.yaml to Azure resources strictly via the 'azd-service-name' tag.",
+                    "operationalImpact": "`azd deploy` fails to locate the target compute resource and aborts deployment.",
+                    "remediation": f"Align the service key in {svc['path']} with the 'azd-service-name' tag in Bicep.",
+                    "verification": "Run `azd provision --preview` or re-run scripts/compare_contracts.py.",
+                    "limitations": ["Local repository analysis only."],
                 })
                 finding_num += 1
 

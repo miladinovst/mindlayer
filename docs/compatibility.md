@@ -25,10 +25,11 @@ MindLayer distinguishes strictly between **locally tested** behavior and **docum
 
 | Component | Environment | Verification Status |
 | :--- | :--- | :--- |
-| Python deterministic scripts (`scripts/*.py`, `skills/*/scripts/*.py`) | Python 3.13.2 on Windows 11 | **Locally tested** (via `unittest` & MindLayer Bench deterministic runner) |
-| Python deterministic scripts | Python 3.12 on Ubuntu (GitHub Actions) | **CI-configured** (`.github/workflows/validate.yml`) |
+| Python deterministic scripts (`scripts/*.py`, `skills/*/scripts/*.py`) | Python 3.13.2 on Windows 11 | **Locally tested** (31 unit tests + 14 demo tests + MindLayer Bench) |
+| Python deterministic scripts | Python 3.12 on Ubuntu (GitHub Actions) | **CI-verified passing** (`.github/workflows/validate.yml`) |
 | Standalone skill packages | Isolated temp directory validation | **Locally tested** (`scripts/build_skill_packages.py --verify`) |
-| `npx skills add` CLI packaging layout | `skills/<name>/SKILL.md` layout | **Documentation-verified** against `vercel-labs/skills` |
+| `npx skills add miladinovst/mindlayer` CLI discovery | `vercel-labs/skills` CLI (`--list`) | **Locally tested live** against `github.com/miladinovst/mindlayer` (all 12 skills discovered) |
+| Windows PowerShell installer (`install.ps1`) | PowerShell on Windows 11 | **Locally tested** into isolated temp directory |
 
 ---
 

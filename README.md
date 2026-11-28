@@ -42,23 +42,37 @@ Code breaks in the **gaps between layers**:
 
 ---
 
-## Install & Use in 60 Seconds
+## One-Command Installation (10 Seconds)
 
-### Step 1 — Choose What to Install
+Pick your preferred one-liner — no config wizard, no API key, no backend:
 
-Not sure where to start? Pick one of these three commands:
-
-| Goal | Command |
-| :--- | :--- |
-| **Install everything (recommended)** — all 12 skills | `npx skills add miladinovst/mindlayer` |
-| **Start minimal** — only the flagship PR reviewer (`change-review`) | `npx skills add miladinovst/mindlayer --skill change-review` |
-| **Pick one Azure skill** — e.g. code ↔ Bicep/Terraform contract checks | `npx skills add miladinovst/mindlayer --skill cloud-contracts` |
-
-Want MindLayer available in **every** repository on your machine? Add `-g`:
+### Option A — Universal Skills CLI (Recommended — works with every agent)
 
 ```bash
-npx skills add -g miladinovst/mindlayer
+npx skills add miladinovst/mindlayer
 ```
+
+*(Live-tested against `miladinovst/mindlayer` — discovers all 12 skills automatically.)*
+
+| Want something specific? | Copy-Paste Command |
+| :--- | :--- |
+| **Install globally** across all your projects | `npx skills add -g miladinovst/mindlayer` |
+| **Start minimal** — flagship PR reviewer only | `npx skills add miladinovst/mindlayer --skill change-review` |
+| **Install one Azure skill** (e.g., code ↔ Bicep contracts) | `npx skills add miladinovst/mindlayer --skill cloud-contracts` |
+
+### Option B — Zero-Node One-Line Installers (macOS / Linux / Windows)
+
+```bash
+# macOS / Linux (installs all 12 skills into .agents/skills/)
+curl -fsSL https://raw.githubusercontent.com/miladinovst/mindlayer/main/install.sh | sh
+```
+
+```powershell
+# Windows PowerShell (installs all 12 skills into .agents\skills\)
+irm https://raw.githubusercontent.com/miladinovst/mindlayer/main/install.ps1 | iex
+```
+
+*(Pass `--global` / `-Global`, `--agent claude|cursor|copilot|gemini|codex|opencode|windsurf`, or `--skill change-review` to customize.)*
 
 <details>
 <summary><strong>Manual installation (without npx) for Claude Code, Cursor, Copilot, Codex, Gemini CLI, OpenCode &amp; Windsurf</strong></summary>
@@ -217,7 +231,7 @@ All examples under [`examples/`](examples/) are clearly labeled **synthetic refe
 ```bash
 python scripts/validate_skills.py            # Agent Skills spec & standalone self-containment
 python scripts/validate_schemas.py           # 6 JSON schemas + demo finding conformance
-python -m unittest discover -s tests -v      # 30 unit, ETG, contract & security tests
+python -m unittest discover -s tests -v      # 31 unit, ETG, Azure contract & security tests
 python evals/run_deterministic_bench.py      # 56-case MindLayer Bench deterministic runner
 ```
 

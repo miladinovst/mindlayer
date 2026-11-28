@@ -74,6 +74,9 @@ class TestReportsAndSpecializedSkills(unittest.TestCase):
         self.assertEqual(r1["findings"][0]["type"], "entra-auth-disabled-on-target")
         r2 = trace_identity(FIXTURES / "user_assigned_mi_missing_client_id")
         self.assertEqual(r2["findings"][0]["type"], "missing-user-assigned-identity-client-id")
+        r3 = trace_identity(FIXTURES / "keyvault_rbac_conflict")
+        self.assertEqual(r3["recommendation"], "BLOCKED_BY_VERIFIED_ISSUES")
+        self.assertEqual(r3["findings"][0]["type"], "keyvault-rbac-mode-conflict")
 
     def test_ai_regression_diff_detects_embedding_and_guardrail_drop(self) -> None:
         res = diff_surfaces(FIXTURES / "ai_regression_before", FIXTURES / "ai_regression_after")

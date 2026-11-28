@@ -1,0 +1,6 @@
+name: azure-rag-app
+services:
+  document-api:
+    project: ./src/api
+    host: containerapp
+    language: ts

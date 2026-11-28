@@ -4,9 +4,9 @@ MindLayer follows the [Agent Skills open standard](https://agentskills.io/specif
 
 ---
 
-## Option 1: Install via Skills CLI (Recommended)
+## Option 1: One-Command Install via Skills CLI (Recommended)
 
-Verified syntax for the open `vercel-labs/skills` CLI (`skills.sh`, verified 2026-11-28):
+Live-tested against `miladinovst/mindlayer` using `vercel-labs/skills` (`skills.sh`, verified 2026-11-28 — discovers all 12 skills cleanly):
 
 ### Install all 12 skills (interactive selection)
 
@@ -48,7 +48,31 @@ npx skills use miladinovst/mindlayer@cloud-contracts --agent claude-code
 
 ---
 
-## Option 2: Manual Installation (Copy Skill Folders)
+## Option 2: Zero-Node One-Line Installers (macOS / Linux / Windows)
+
+### macOS / Linux (`install.sh`)
+
+```bash
+# Install all 12 skills into current project (.agents/skills/)
+curl -fsSL https://raw.githubusercontent.com/miladinovst/mindlayer/main/install.sh | sh
+
+# Install globally for Claude Code
+curl -fsSL https://raw.githubusercontent.com/miladinovst/mindlayer/main/install.sh | sh -s -- --global --agent claude
+
+# Install only change-review for GitHub Copilot
+curl -fsSL https://raw.githubusercontent.com/miladinovst/mindlayer/main/install.sh | sh -s -- --agent copilot --skill change-review
+```
+
+### Windows PowerShell (`install.ps1`)
+
+```powershell
+# Install all 12 skills into current project (.agents\skills\)
+irm https://raw.githubusercontent.com/miladinovst/mindlayer/main/install.ps1 | iex
+```
+
+---
+
+## Option 3: Manual Installation (Copy Skill Folders)
 
 Because every directory inside `skills/` is **100% self-contained**, you can copy one or all folders directly into your agent's native skill discovery directory.
 

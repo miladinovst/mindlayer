@@ -52,6 +52,11 @@ class TestCloudContracts(unittest.TestCase):
         self.assertEqual(res["recommendation"], "BLOCKED_BY_VERIFIED_ISSUES")
         self.assertEqual(res["findings"][0]["type"], "configuration-mismatch")
 
+    def test_azd_service_tag_mismatch(self) -> None:
+        res = analyze_contracts(FIXTURES / "azd_tag_mismatch")
+        self.assertEqual(res["recommendation"], "BLOCKED_BY_VERIFIED_ISSUES")
+        self.assertEqual(res["findings"][0]["type"], "azd-service-tag-mismatch")
+
 
 if __name__ == "__main__":
     unittest.main()

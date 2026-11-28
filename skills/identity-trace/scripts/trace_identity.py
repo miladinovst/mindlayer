@@ -54,6 +54,7 @@ SEARCH_SDK_RE = re.compile(r"\bSearchClient\b|azure\.search\.documents|@azure/se
 USER_ASSIGNED_RE = re.compile(r"""type\s*:\s*['"]UserAssigned['"]""")
 CLIENT_ID_REF_RE = re.compile(r"""AZURE_CLIENT_ID|managedIdentityClientId|client_id""")
 API_KEY_ONLY_RE = re.compile(r"""apiKeyOnly\s*:\s*\{\s*\}""")
+KV_RBAC_FALSE_RE = re.compile(r"""enableRbacAuthorization\s*:\s*false""", re.IGNORECASE)
 
 
 def trace_identity(target_dir: Path) -> dict[str, Any]:
@@ -67,6 +68,7 @@ def trace_identity(target_dir: Path) -> dict[str, Any]:
     has_client_id_config = False
     has_user_assigned_mi: dict[str, Any] | None = None
     api_key_only_loc: dict[str, Any] | None = None
+    kv_rbac_false_loc: dict[str, Any] | None = None
     assigned_roles: list[dict[str, Any]] = []
 
     for f in sorted(root.rglob("*")):
@@ -96,6 +98,8 @@ def trace_identity(target_dir: Path) -> dict[str, Any]:
                     has_user_assigned_mi = {"path": rel, "line": idx}
                 if API_KEY_ONLY_RE.search(line) and not api_key_only_loc:
                     api_key_only_loc = {"path": rel, "line": idx}
+                if KV_RBAC_FALSE_RE.search(line) and not kv_rbac_false_loc:
+                    kv_rbac_false_loc = {"path": rel, "line": idx}
                 for m in GUID_RE.finditer(line):
                     guid = m.group(1).lower()
                     if guid in ROLE_CATALOG:
@@ -182,6 +186,30 @@ def trace_identity(target_dir: Path) -> dict[str, Any]:
             "remediation": "Inject `AZURE_CLIENT_ID` referencing the user-assigned identity's `properties.clientId` in IaC or pass `managedIdentityClientId` in code.",
             "verification": "Verify `AZURE_CLIENT_ID` is defined in app settings / container env and matches the user-assigned identity.",
             "limitations": ["External CI/CD variable injection outside inspected files is not observable offline."],
+        })
+        fnum += 1
+
+    # 4. Key Vault RBAC role assigned while enableRbacAuthorization is false (Access Policy mode)
+    kv_rbac_roles = [r for r in assigned_roles if r["service"] == "azure-key-vault" and r["plane"] == "data-plane"]
+    if kv_rbac_false_loc and kv_rbac_roles:
+        kr = kv_rbac_roles[0]
+        findings.append({
+            "id": f"ML-IDENTITY-{fnum:03d}",
+            "type": "keyvault-rbac-mode-conflict",
+            "title": f"Key Vault assigns RBAC role '{kr['name']}' while enableRbacAuthorization is false",
+            "severity": "critical",
+            "status": "VERIFIED",
+            "skill": "identity-trace",
+            "affectedComponents": [kv_rbac_false_loc["path"], kr["path"], "azure-key-vault"],
+            "evidence": [
+                {"type": "infrastructure", "locator": kv_rbac_false_loc["path"], "path": kv_rbac_false_loc["path"], "lineStart": kv_rbac_false_loc["line"], "lineEnd": kv_rbac_false_loc["line"], "observation": "Key Vault sets `enableRbacAuthorization: false` (legacy Access Policy mode).", "method": "deterministic-script"},
+                {"type": "infrastructure", "locator": kr["path"], "path": kr["path"], "lineStart": kr["line"], "lineEnd": kr["line"], "observation": f"Assigns Azure RBAC role '{kr['name']}' ({kr['guid']}), which is ignored when enableRbacAuthorization is false.", "method": "deterministic-script"},
+            ],
+            "explanation": "Azure Key Vault ignores Azure RBAC role assignments unless enableRbacAuthorization is set to true.",
+            "operationalImpact": "Secret reads and Key Vault references fail with HTTP 403 Forbidden at runtime.",
+            "remediation": "Set `enableRbacAuthorization: true` on the Key Vault resource (recommended) or configure matching legacy accessPolicies.",
+            "verification": "Re-run scripts/trace_identity.py and validate secret resolution with Managed Identity.",
+            "limitations": ["Offline template inspection only."],
         })
         fnum += 1
 
